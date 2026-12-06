@@ -59,7 +59,7 @@ class PaperFigureDataTests(unittest.TestCase):
         risk = load_risk_data(root)
         failures = load_failure_data(root)
 
-        self.assertEqual(set(risk), {"paviau", "houston", "longkou"})
+        self.assertEqual(set(risk), {"paviau", "houston", "indian_pines"})
         self.assertTrue(all(len(points) == 5 for points in risk.values()))
         self.assertAlmostEqual(risk["paviau"]["full"]["seen_mean"], 85.24501690519337)
         self.assertEqual(risk["houston"]["no_risk_constraint"]["seen_zero"], 34)

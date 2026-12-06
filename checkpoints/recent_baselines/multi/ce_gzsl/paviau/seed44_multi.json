@@ -1,0 +1,52 @@
+{
+  "method": "ce_gzsl",
+  "dataset": "paviau",
+  "seed": 44,
+  "unseen_classes": [
+    3,
+    6
+  ],
+  "result": {
+    "unseen": [
+      3,
+      6
+    ],
+    "metrics": {
+      "OA": 74.85903442084889,
+      "AA": 63.90311717384917,
+      "Kappa": 0.652029954231947,
+      "Seen_AA": 82.16115065209179,
+      "Unseen_AA": 0.0,
+      "H": 0.0,
+      "Acc_Seen": 82.16115065209179,
+      "Acc_Unseen": 0.0,
+      "H-score": 0.0,
+      "per_class": {
+        "0": 96.32422243166823,
+        "1": 99.5911254105503,
+        "2": 84.21052631578947,
+        "3": 99.53531598513011,
+        "4": 0.0,
+        "5": 95.99456890699253,
+        "6": 99.47229551451187,
+        "7": 0.0,
+        "8": 0.0
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_budget_no_test_peeking",
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "gan_epochs": 100,
+    "classifier_epochs": 25,
+    "synthetic_per_class": 100,
+    "batch_size": 2048,
+    "hidden_dim": 1024,
+    "embedding_dim": 512,
+    "projection_dim": 128,
+    "relation_hidden_dim": 512
+  }
+}

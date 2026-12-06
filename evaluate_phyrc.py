@@ -67,13 +67,25 @@ _TEMPERATURES = (0.7, 1.0, 1.3)
 _RISK_WEIGHTS = (0.05, 0.1, 0.2, 0.4)
 _UNSEEN_PRIORS = (0.0, 0.05, 0.1, 0.2, 0.3)
 _ABLATIONS = (
-    "full", "no_relational_prototype", "no_cross_fitting",
+    "full", "no_relational_prototype", "no_cfdc", "no_rcjd", "no_cross_fitting",
     "no_dual_evidence", "no_risk_constraint", "learned_rcjd", "learned_all", "adaptive_rcjd",
     "primal_dual_rcjd",
     "relation_cvar",
     "prototype_attention", "decoder_attention", "prototype_set", "physical_distribution",
     "hybrid_distribution",
 )
+
+
+def ablation_controls(ablation: str) -> dict:
+    return {
+        "cross_fitting": ablation not in {"no_cross_fitting", "no_cfdc"},
+        "dual_evidence": ablation not in {"no_dual_evidence", "no_cfdc"},
+        "risk_constraint": ablation != "no_risk_constraint",
+        "fixed_decoder": (
+            {"mode": "rcjd", "temperature": 1.0, "risk_weight": 1.0, "unseen_prior": 0.0}
+            if ablation == "no_rcjd" else None
+        ),
+    }
 
 
 def _mean_metrics(results: list[dict]) -> dict:
@@ -108,6 +120,12 @@ def _validate_backbone_partition(backbone_checkpoint: str | Path, seen: list[int
     stored = payload.get("seen_classes") if isinstance(payload, dict) else None
     if stored is None or [int(value) for value in stored] != [int(value) for value in seen]:
         raise ValueError("backbone checkpoint partition does not match requested Seen classes")
+
+
+def _prediction_masks(test_mask: np.ndarray, return_predictions: bool) -> tuple[np.ndarray, np.ndarray]:
+    if return_predictions:
+        return np.ones_like(test_mask, dtype=bool), test_mask.copy()
+    return test_mask, np.ones(int(test_mask.sum()), dtype=bool)
 
 
 def _relation_metrics(results: list[dict], weights: torch.Tensor) -> dict:
@@ -347,6 +365,7 @@ def evaluate_stage2_split(
     unseen_override: int | list[int],
     seed_override: int | None = None,
     ablation: str = "full",
+    return_predictions: bool = False,
 ) -> dict:
     if ablation not in _ABLATIONS:
         raise ValueError(f"unknown ablation: {ablation}")
@@ -480,11 +499,12 @@ def evaluate_stage2_split(
                 episode["features"], episode["scores"], list(range(unseen_index)),
                 [unseen_index], episode["bank"][:-1], episode["variances"],
             )
+    controls = ablation_controls(ablation)
     selection = select_cfdc_parameters(
         episodes,
-        cross_fitting=ablation != "no_cross_fitting",
-        dual_evidence=ablation != "no_dual_evidence",
-        risk_constraint=ablation != "no_risk_constraint",
+        cross_fitting=controls["cross_fitting"],
+        dual_evidence=controls["dual_evidence"],
+        risk_constraint=controls["risk_constraint"],
         learnable=ablation in {"learned_rcjd", "learned_all"},
         adaptive=ablation == "adaptive_rcjd",
         primal_dual=ablation == "primal_dual_rcjd",
@@ -493,6 +513,8 @@ def evaluate_stage2_split(
             if ablation == "relation_cvar" else None
         ),
     )
+    if controls["fixed_decoder"] is not None:
+        selection["selected"] = controls["fixed_decoder"]
     router = fit_seen_unseen_router(
         torch.cat([episode["router_inputs"] for episode in episodes]),
         torch.cat([episode["router_labels"] for episode in episodes]),
@@ -500,8 +522,9 @@ def evaluate_stage2_split(
 
     label_to_index = {class_id: index for index, class_id in enumerate(all_classes)}
     test_mask = (~train_mask) & np.isin(labels, all_classes)
-    test_features = features[torch.from_numpy(test_mask)]
-    test_labels = torch.tensor([label_to_index[int(value)] for value in labels[test_mask]])
+    prediction_mask, metric_mask = _prediction_masks(test_mask, return_predictions)
+    test_features = features[torch.from_numpy(prediction_mask)]
+    test_labels = torch.tensor([label_to_index[int(value)] for value in labels[prediction_mask]])
     seen_indices = [label_to_index[class_id] for class_id in seen]
     unseen_indices = [label_to_index[class_id] for class_id in unseen]
     unseen_centers = center if center.ndim == 2 else center[None]
@@ -534,7 +557,7 @@ def evaluate_stage2_split(
     )
     selected = selection["selected"]
     if selected["mode"] in {"rcjd", "learned_rcjd", "adaptive_rcjd"}:
-        if ablation == "no_dual_evidence":
+        if not controls["dual_evidence"]:
             p_seen = p_unseen = torch.ones_like(raw_probability)
         else:
             p_seen, p_unseen = dual_domain_pvalues(raw_probability, selection["calibration"])
@@ -568,8 +591,10 @@ def evaluate_stage2_split(
         predictions = apply_router_csd(
             scores, unseen_indices, selected["bias"], probability,
         ).argmax(1)
+    prediction_array = predictions.numpy()
+    label_array = test_labels.numpy()
     result = gzsl_metrics(
-        predictions.numpy(), test_labels.numpy(), seen_indices, unseen_indices,
+        prediction_array[metric_mask], label_array[metric_mask], seen_indices, unseen_indices,
     )
     diagnostics = _domain_diagnostics(
         selection["cross_fitted_scores"], selection["cross_fitted_labels"],
@@ -581,7 +606,7 @@ def evaluate_stage2_split(
         "candidates": selection["candidates"],
         "rcjd_candidates": selection["rcjd_candidates"],
     }
-    return {
+    output = {
         "ablation": ablation,
         "unseen": unseen[0] if len(unseen) == 1 else unseen,
         "unseen_classes": unseen,
@@ -590,6 +615,9 @@ def evaluate_stage2_split(
         "diagnostics": diagnostics,
         "metrics": result,
     }
+    if return_predictions:
+        output["predictions"] = [all_classes[int(index)] for index in prediction_array]
+    return output
 
 
 def main() -> None:

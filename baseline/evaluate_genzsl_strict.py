@@ -12,8 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baseline.evaluate_eszsl import _ATTRIBUTE_KEYS
 from baseline.genzsl_strict import train_genzsl
 from diagnose_rstd_ot import resolve_project_path
+from evaluate_phyrc import _prediction_masks
 from models.backbone import build_backbone
-from utils.config import class_id_lists, load_config, resolve_device, set_seed, set_single_unseen_class
+from utils.config import class_id_lists, load_config, resolve_device, set_seed, set_unseen_classes
 from utils.data_loader import flatten_hsi, load_paviac_from_config, stratified_train_mask
 from utils.metrics import gzsl_metrics
 
@@ -34,11 +35,12 @@ STRICT_PROTOCOL = {
 
 
 def evaluate_split(config_path: Path, checkpoint: Path, attribute_path: Path, root: Path,
-                   unseen_class: int, seed: int, **settings) -> dict:
+                   unseen_class: int | list[int], seed: int, *,
+                   return_predictions: bool = False, **settings) -> dict:
     if not checkpoint.is_file():
         raise FileNotFoundError(f"Backbone checkpoint not found: {checkpoint}")
     config = load_config(config_path)
-    set_single_unseen_class(config, unseen_class)
+    set_unseen_classes(config, [unseen_class] if isinstance(unseen_class, int) else unseen_class)
     config.setdefault("runtime", {})["seed"] = seed
     config.setdefault("data_split", {})["seed"] = seed
     config["model"].update({"backbone": "spectral_morphology", "pretrained_backbone": str(checkpoint), "freeze_backbone": True})
@@ -59,11 +61,17 @@ def evaluate_split(config_path: Path, checkpoint: Path, attribute_path: Path, ro
     attributes = F.normalize(torch.tensor([[payload[str(cls)][key] for key in _ATTRIBUTE_KEYS] for cls in all_classes], dtype=torch.float32), dim=1)
     classifier = train_genzsl(features[torch.from_numpy(train_mask)], train_labels, attributes, len(seen), seed=seed, device=device, **settings)
     test_mask = (~train_mask) & np.isin(labels, all_classes)
+    prediction_mask, metric_mask = _prediction_masks(test_mask, return_predictions)
     lookup = {class_id: index for index, class_id in enumerate(all_classes)}
-    targets = np.array([lookup[int(label)] for label in labels[test_mask]])
+    targets = np.array([lookup[int(label)] for label in labels[prediction_mask]])
     with torch.no_grad():
-        predictions = classifier(features[torch.from_numpy(test_mask)].to(device)).argmax(1).cpu().numpy()
-    return {"unseen": unseen[0], "metrics": gzsl_metrics(predictions, targets, list(range(len(seen))), [len(seen)])}
+        predictions = classifier(features[torch.from_numpy(prediction_mask)].to(device)).argmax(1).cpu().numpy()
+    output = {"unseen": unseen[0] if len(unseen) == 1 else unseen, "metrics": gzsl_metrics(
+        predictions[metric_mask], targets[metric_mask], list(range(len(seen))), list(range(len(seen), len(all_classes))),
+    )}
+    if return_predictions:
+        output["predictions"] = [all_classes[int(index)] for index in predictions]
+    return output
 
 
 def main() -> None:

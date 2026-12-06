@@ -1,0 +1,49 @@
+{
+  "method": "dgz",
+  "dataset": "paviau",
+  "seed": 45,
+  "unseen_classes": [
+    4
+  ],
+  "result": {
+    "unseen": 4,
+    "metrics": {
+      "OA": 49.48613423666532,
+      "AA": 75.91656738766174,
+      "Kappa": 0.4420471208247521,
+      "Seen_AA": 74.26057695341711,
+      "Unseen_AA": 89.16449086161879,
+      "H": 81.03293605648787,
+      "Acc_Seen": 74.26057695341711,
+      "Acc_Unseen": 89.16449086161879,
+      "H-score": 81.03293605648787,
+      "per_class": {
+        "0": 92.72384542884072,
+        "1": 0.0,
+        "2": 74.50863609291245,
+        "3": 99.62825278810409,
+        "4": 81.90405170270942,
+        "5": 56.860902255639104,
+        "6": 88.45892735913102,
+        "7": 100.0,
+        "8": 89.16449086161879
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_budget_no_test_peeking",
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "gan_epochs": 100,
+    "classifier_epochs": 60,
+    "batch_size": 512,
+    "synthetic_per_class": 100,
+    "hidden_dim": 512,
+    "critic_steps": 5,
+    "attribute_std": 0.08,
+    "temperature": 0.04,
+    "unseen_weight": 0.005
+  }
+}

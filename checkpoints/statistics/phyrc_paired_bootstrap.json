@@ -5,7 +5,9 @@
     "bootstrap": "resample seeds, then held-out classes within each sampled seed",
     "resamples": 20000,
     "rng_seed": 2027,
-    "baseline_rule": "strongest displayed controlled baseline by aggregate mean H"
+    "baseline_rule": "strongest displayed controlled baseline by aggregate mean H",
+    "paired_test": "two-sided Wilcoxon signed-rank on held-out-class differences after averaging five seeds",
+    "multiplicity": "Holm correction across PaviaU, Houston, and Indian Pines"
   },
   "datasets": {
     "paviau": {
@@ -26,6 +28,14 @@
       ],
       "phyrc_win_rate": 0.6222222222222222,
       "tie_rate": 0.0,
+      "paired_wilcoxon": {
+        "unit": "held-out class after averaging seeds",
+        "class_count": 9,
+        "alternative": "two-sided",
+        "statistic": 17.0,
+        "p_value": 0.5703125,
+        "p_value_holm": 0.5703125
+      },
       "hardest_three": [
         {
           "class_id": 2,
@@ -145,6 +155,14 @@
       ],
       "phyrc_win_rate": 0.6533333333333333,
       "tie_rate": 0.0,
+      "paired_wilcoxon": {
+        "unit": "held-out class after averaging seeds",
+        "class_count": 15,
+        "alternative": "two-sided",
+        "statistic": 32.0,
+        "p_value": 0.12054443359375,
+        "p_value_holm": 0.2410888671875
+      },
       "hardest_three": [
         {
           "class_id": 5,
@@ -312,6 +330,13 @@
       ],
       "phyrc_win_rate": 0.5777777777777777,
       "tie_rate": 0.0,
+      "paired_wilcoxon": {
+        "unit": "held-out class after averaging seeds",
+        "class_count": 9,
+        "alternative": "two-sided",
+        "statistic": 17.0,
+        "p_value": 0.5703125
+      },
       "hardest_three": [
         {
           "class_id": 5,
@@ -431,6 +456,14 @@
       ],
       "phyrc_win_rate": 0.7375,
       "tie_rate": 0.0,
+      "paired_wilcoxon": {
+        "unit": "held-out class after averaging seeds",
+        "class_count": 16,
+        "alternative": "two-sided",
+        "statistic": 16.0,
+        "p_value": 0.005157470703125,
+        "p_value_holm": 0.015472412109375
+      },
       "hardest_three": [
         {
           "class_id": 8,

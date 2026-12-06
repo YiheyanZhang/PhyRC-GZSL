@@ -45,6 +45,26 @@ class HierarchicalBootstrapTests(unittest.TestCase):
         self.assertEqual(row["paired_units"], 80)
         self.assertEqual(round(row["mean_h_difference"], 2), 18.12)
 
+    def test_class_blocked_wilcoxon_and_holm_adjustment(self):
+        from analyze_phyrc_statistics import holm_adjust, paired_wilcoxon_by_class
+
+        differences = np.array([
+            [1.0, 2.0, 3.0, 4.0],
+            [2.0, 3.0, 4.0, 5.0],
+        ])
+        result = paired_wilcoxon_by_class(differences)
+
+        self.assertEqual(result["unit"], "held-out class after averaging seeds")
+        self.assertEqual(result["class_count"], 4)
+        self.assertEqual(result["alternative"], "two-sided")
+        self.assertAlmostEqual(result["p_value"], 0.125)
+        self.assertTrue(np.allclose(
+            holm_adjust([0.01, 0.04, 0.03]),
+            np.array([0.03, 0.06, 0.06]),
+        ))
+        with self.assertRaisesRegex(ValueError, "two-dimensional"):
+            paired_wilcoxon_by_class(np.array([1.0, 2.0]))
+
 
 if __name__ == "__main__":
     unittest.main()

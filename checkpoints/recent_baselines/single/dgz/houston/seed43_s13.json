@@ -1,0 +1,55 @@
+{
+  "method": "dgz",
+  "dataset": "houston",
+  "seed": 43,
+  "unseen_classes": [
+    13
+  ],
+  "result": {
+    "unseen": 13,
+    "metrics": {
+      "OA": 69.0187340100685,
+      "AA": 69.78392520382486,
+      "Kappa": 0.6671668103995447,
+      "Seen_AA": 72.5906052100073,
+      "Unseen_AA": 30.49040511727079,
+      "H": 42.943253146894804,
+      "Acc_Seen": 72.5906052100073,
+      "Acc_Unseen": 30.49040511727079,
+      "H-score": 42.943253146894804,
+      "per_class": {
+        "0": 93.6063936063936,
+        "1": 98.8035892323031,
+        "2": 99.2831541218638,
+        "3": 97.08542713567839,
+        "4": 41.24748490945674,
+        "5": 94.23076923076923,
+        "6": 71.89349112426035,
+        "7": 50.45226130653266,
+        "8": 50.49900199600798,
+        "9": 68.22810590631364,
+        "10": 56.57894736842105,
+        "11": 56.69371196754563,
+        "12": 72.51461988304094,
+        "13": 65.15151515151516,
+        "14": 30.49040511727079
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_budget_no_test_peeking",
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "gan_epochs": 100,
+    "classifier_epochs": 60,
+    "batch_size": 512,
+    "synthetic_per_class": 100,
+    "hidden_dim": 512,
+    "critic_steps": 5,
+    "attribute_std": 0.08,
+    "temperature": 0.04,
+    "unseen_weight": 0.005
+  }
+}

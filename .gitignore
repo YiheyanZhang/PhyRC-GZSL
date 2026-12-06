@@ -2,7 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
-phyrc_gzsl/data/raw/
+data/raw/
 *.mat
 *.pt
 *.pth

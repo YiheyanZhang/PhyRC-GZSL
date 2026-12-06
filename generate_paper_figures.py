@@ -177,7 +177,7 @@ def load_risk_data(project_root):
         Path(project_root) / "checkpoints" / "ablations" / "phyrc" / "summary.json"
     )
     datasets = {}
-    for dataset in ("paviau", "houston", "longkou"):
+    for dataset in ("paviau", "houston", "indian_pines"):
         datasets[dataset] = {}
         for variant in VARIANTS:
             row = summary[variant][dataset]
@@ -202,7 +202,7 @@ def load_failure_data(project_root):
 
 
 DISPLAY_NAMES = {
-    "paviau": "PaviaU", "houston": "Houston", "longkou": "LongKou",
+    "paviau": "PaviaU", "houston": "Houston",
     "indian_pines": "Indian Pines",
 }
 VARIANT_LABELS = {
@@ -227,7 +227,7 @@ RISK_LABEL_OFFSETS = {
         "no_dual_evidence": (-9, 23, "end"),
         "no_risk_constraint": (9, -12, "start"),
     },
-    "longkou": {
+    "indian_pines": {
         "full": (9, -12, "start"),
         "no_relational_prototype": (9, 19, "start"),
         "no_cross_fitting": (9, 23, "start"),
@@ -264,7 +264,7 @@ def _risk_svg(data):
         "no_risk_constraint": "#D55E00",
         "other": "#7A8496",
     }
-    for panel, dataset in enumerate(("paviau", "houston", "longkou")):
+    for panel, dataset in enumerate(("paviau", "houston", "indian_pines")):
         left, top, plot_w, plot_h = 85 + panel * 490, 75, 390, 340
         rows = data[dataset]
         x_values = [row["seen_mean"] + sign * row["seen_std"] for row in rows.values() for sign in (-1, 1)]
@@ -428,7 +428,7 @@ def write_figures(project_root, output_dir):
 
 def main():
     project_root = Path(__file__).resolve().parent
-    output_dir = project_root / "AAAI_Press_LaTeX_Template" / "figures"
+    output_dir = project_root / "outputs" / "figures"
     for path in write_figures(project_root, output_dir):
         print(path)
 

@@ -1,4 +1,5 @@
 import unittest
+from inspect import signature
 
 import torch
 
@@ -8,9 +9,13 @@ from baseline.genzsl_strict import (
     train_genzsl,
     validate_seen_only,
 )
+from baseline.evaluate_genzsl_strict import evaluate_split
 
 
 class GenZSLStrictTest(unittest.TestCase):
+    def test_evaluator_supports_full_scene_predictions(self):
+        self.assertIn("return_predictions", signature(evaluate_split).parameters)
+
     def test_semantic_projection_uses_seen_centres(self):
         attributes = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])
         centres = torch.tensor([[1., 0., 0.], [0., 1., 0.]])

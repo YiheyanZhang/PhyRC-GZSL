@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import wilcoxon
 
 
 DATASETS = {
@@ -49,6 +50,7 @@ DATASETS = {
     },
 }
 SEEDS = range(42, 47)
+REPORTED_DATASETS = ("paviau", "houston", "indian_pines")
 
 
 def hierarchical_paired_bootstrap(differences, resamples=20_000, seed=2027):
@@ -71,6 +73,34 @@ def hierarchical_paired_bootstrap(differences, resamples=20_000, seed=2027):
         "mean": float(differences.mean()),
         "ci95": [float(value) for value in np.percentile(estimates, [2.5, 97.5])],
     }
+
+
+def paired_wilcoxon_by_class(differences):
+    """Test paired H differences using held-out classes as independent blocks."""
+    differences = np.asarray(differences, dtype=float)
+    if differences.ndim != 2:
+        raise ValueError("differences must be a two-dimensional seed-by-class matrix")
+    class_differences = differences.mean(axis=0)
+    result = wilcoxon(class_differences, alternative="two-sided", method="auto")
+    return {
+        "unit": "held-out class after averaging seeds",
+        "class_count": int(class_differences.size),
+        "alternative": "two-sided",
+        "statistic": float(result.statistic),
+        "p_value": float(result.pvalue),
+    }
+
+
+def holm_adjust(p_values):
+    """Return Holm step-down adjusted p-values in the original order."""
+    p_values = np.asarray(p_values, dtype=float)
+    order = np.argsort(p_values)
+    adjusted = np.empty_like(p_values)
+    running_max = 0.0
+    for rank, index in enumerate(order):
+        running_max = max(running_max, (len(p_values) - rank) * p_values[index])
+        adjusted[index] = min(1.0, running_max)
+    return adjusted
 
 
 def align_metric_rows(phyrc_rows, baseline_rows, metric):
@@ -125,6 +155,8 @@ def build_analysis(project_root):
             "resamples": 20_000,
             "rng_seed": 2027,
             "baseline_rule": "strongest displayed controlled baseline by aggregate mean H",
+            "paired_test": "two-sided Wilcoxon signed-rank on held-out-class differences after averaging five seeds",
+            "multiplicity": "Holm correction across PaviaU, Houston, and Indian Pines",
         },
         "datasets": {},
     }
@@ -151,6 +183,7 @@ def build_analysis(project_root):
         differences = np.asarray(seed_differences)
         unseen_accuracy = np.asarray(unseen_accuracy)
         bootstrap = hierarchical_paired_bootstrap(differences)
+        paired_test = paired_wilcoxon_by_class(differences)
         per_class = []
         for column, class_id in enumerate(class_ids):
             values = unseen_accuracy[:, column]
@@ -172,9 +205,17 @@ def build_analysis(project_root):
             "h_difference_ci95": bootstrap["ci95"],
             "phyrc_win_rate": float(np.mean(differences > 0)),
             "tie_rate": float(np.mean(differences == 0)),
+            "paired_wilcoxon": paired_test,
             "hardest_three": sorted(per_class, key=lambda row: row["mean_unseen_aa"])[:3],
             "per_class": per_class,
         }
+
+    reported_rows = [analysis["datasets"][name] for name in REPORTED_DATASETS]
+    adjusted = holm_adjust([
+        row["paired_wilcoxon"]["p_value"] for row in reported_rows
+    ])
+    for row, p_value in zip(reported_rows, adjusted):
+        row["paired_wilcoxon"]["p_value_holm"] = float(p_value)
     return analysis
 
 
@@ -197,7 +238,8 @@ def main():
         lower, upper = row["h_difference_ci95"]
         print(
             f'{row["display_name"]}: delta H={row["mean_h_difference"]:.2f}, '
-            f'95% CI [{lower:.2f}, {upper:.2f}], win={100 * row["phyrc_win_rate"]:.1f}%'
+            f'95% CI [{lower:.2f}, {upper:.2f}], win={100 * row["phyrc_win_rate"]:.1f}%, '
+            f'Wilcoxon p={row["paired_wilcoxon"]["p_value"]:.4g}'
         )
 
 

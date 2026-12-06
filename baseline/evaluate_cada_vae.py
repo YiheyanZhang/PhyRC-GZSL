@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baseline.cada_vae import train_cada_vae
 from baseline.evaluate_eszsl import _ATTRIBUTE_KEYS
 from diagnose_rstd_ot import resolve_project_path
+from evaluate_phyrc import _prediction_masks
 from models.backbone import build_backbone
 from utils.config import (
     class_id_lists, load_config, resolve_device, set_seed, set_unseen_classes,
@@ -38,6 +39,7 @@ def evaluate_split(
     synthetic_per_class: int = 400,
     latent_dim: int = 64,
     hidden_dim: int | None = None,
+    return_predictions: bool = False,
 ) -> dict:
     if not backbone_checkpoint.is_file():
         raise FileNotFoundError(f"Backbone checkpoint not found: {backbone_checkpoint}")
@@ -84,19 +86,23 @@ def evaluate_split(
         latent_dim=latent_dim, hidden_dim=hidden_dim, device=device,
     )
     test_mask = (~train_mask) & np.isin(labels, all_classes)
+    prediction_mask, metric_mask = _prediction_masks(test_mask, return_predictions)
     label_lookup = {class_id: index for index, class_id in enumerate(all_classes)}
-    targets = np.array([label_lookup[int(label)] for label in labels[test_mask]])
+    targets = np.array([label_lookup[int(label)] for label in labels[prediction_mask]])
     classifier.eval()
     with torch.no_grad():
         predictions = classifier(
-            model.encode_visual(features[torch.from_numpy(test_mask)]),
+            model.encode_visual(features[torch.from_numpy(prediction_mask)]),
         ).argmax(1).cpu().numpy()
-    return {
+    output = {
         "unseen": unseen[0] if len(unseen) == 1 else unseen,
         "metrics": gzsl_metrics(
-            predictions, targets, list(range(len(seen))), list(range(len(seen), len(all_classes))),
+            predictions[metric_mask], targets[metric_mask], list(range(len(seen))), list(range(len(seen), len(all_classes))),
         ),
     }
+    if return_predictions:
+        output["predictions"] = [all_classes[int(index)] for index in predictions]
+    return output
 
 
 def main() -> None:

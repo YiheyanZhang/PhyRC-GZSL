@@ -1,0 +1,57 @@
+{
+  "method": "genzsl",
+  "dataset": "paviau",
+  "seed": 45,
+  "unseen_classes": [
+    3
+  ],
+  "result": {
+    "unseen": 3,
+    "metrics": {
+      "OA": 84.7088709910222,
+      "AA": 73.20803470362216,
+      "Kappa": 0.7977069616979838,
+      "Seen_AA": 82.35903904157493,
+      "Unseen_AA": 0.0,
+      "H": 0.0,
+      "Acc_Seen": 82.35903904157493,
+      "Acc_Unseen": 0.0,
+      "H-score": 0.0,
+      "per_class": {
+        "0": 96.21112158341188,
+        "1": 93.79314967491119,
+        "2": 90.65687474500204,
+        "3": 99.07063197026022,
+        "4": 84.1411881680338,
+        "5": 0.0,
+        "6": 95.7909029192125,
+        "7": 99.2084432717678,
+        "8": 0.0
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_preregistered_budget",
+    "test_evaluations_per_split": 1,
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "epochs": 150,
+    "loops": 3,
+    "classifier_epochs": 20,
+    "batch_size": 64,
+    "synthetic_per_class": 800,
+    "hidden_dim": 2048,
+    "top_k": 2,
+    "weights": [
+      0.8,
+      0.2
+    ],
+    "ridge": 0.001,
+    "alpha_contrast": 0.1,
+    "alpha_reconstruction": 1.0,
+    "temperature": 0.07,
+    "use_svd": true
+  }
+}

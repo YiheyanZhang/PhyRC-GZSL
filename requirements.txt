@@ -3,8 +3,5 @@ scipy
 torch
 pyyaml
 tqdm
-pysptools
-openai
-clip-anytorch
+matplotlib
 pytest
-einops

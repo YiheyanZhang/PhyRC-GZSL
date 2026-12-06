@@ -1,0 +1,63 @@
+{
+  "method": "genzsl",
+  "dataset": "houston",
+  "seed": 43,
+  "unseen_classes": [
+    2
+  ],
+  "result": {
+    "unseen": 2,
+    "metrics": {
+      "OA": 68.2255173537559,
+      "AA": 69.08849678329489,
+      "Kappa": 0.6563264250938126,
+      "Seen_AA": 74.02338941067309,
+      "Unseen_AA": 0.0,
+      "H": 0.0,
+      "Acc_Seen": 74.02338941067309,
+      "Acc_Unseen": 0.0,
+      "H-score": 0.0,
+      "per_class": {
+        "0": 84.71528471528471,
+        "1": 99.2831541218638,
+        "2": 94.07035175879398,
+        "3": 98.18913480885311,
+        "4": 85.76923076923076,
+        "5": 79.58579881656804,
+        "6": 75.87939698492463,
+        "7": 61.876247504990026,
+        "8": 80.65173116089613,
+        "9": 73.27935222672065,
+        "10": 40.16227180527384,
+        "11": 0.0,
+        "12": 62.86549707602339,
+        "13": 100.0,
+        "14": 0.0
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_preregistered_budget",
+    "test_evaluations_per_split": 1,
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "epochs": 150,
+    "loops": 3,
+    "classifier_epochs": 20,
+    "batch_size": 64,
+    "synthetic_per_class": 800,
+    "hidden_dim": 2048,
+    "top_k": 2,
+    "weights": [
+      0.8,
+      0.2
+    ],
+    "ridge": 0.001,
+    "alpha_contrast": 0.1,
+    "alpha_reconstruction": 1.0,
+    "temperature": 0.07,
+    "use_svd": true
+  }
+}

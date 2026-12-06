@@ -1,0 +1,56 @@
+{
+  "method": "dgz",
+  "dataset": "indian_pines",
+  "seed": 42,
+  "unseen_classes": [
+    2
+  ],
+  "result": {
+    "unseen": 2,
+    "metrics": {
+      "OA": 51.52050919377652,
+      "AA": 39.02099107653976,
+      "Kappa": 0.43302139512934185,
+      "Seen_AA": 41.622390481642405,
+      "Unseen_AA": 0.0,
+      "H": 0.0,
+      "Acc_Seen": 41.622390481642405,
+      "Acc_Unseen": 0.0,
+      "H-score": 0.0,
+      "per_class": {
+        "0": 0.0,
+        "1": 37.34939759036144,
+        "2": 36.31578947368421,
+        "3": 3.6269430051813467,
+        "4": 89.55479452054794,
+        "5": 0.0,
+        "6": 98.95287958115183,
+        "7": 0.0,
+        "8": 13.110539845758353,
+        "9": 87.0162932790224,
+        "10": 37.34177215189873,
+        "11": 0.0,
+        "12": 94.56521739130434,
+        "13": 42.71844660194174,
+        "14": 83.78378378378379,
+        "15": 0.0
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_budget_no_test_peeking",
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "gan_epochs": 100,
+    "classifier_epochs": 60,
+    "batch_size": 512,
+    "synthetic_per_class": 100,
+    "hidden_dim": 512,
+    "critic_steps": 5,
+    "attribute_std": 0.08,
+    "temperature": 0.04,
+    "unseen_weight": 0.005
+  }
+}

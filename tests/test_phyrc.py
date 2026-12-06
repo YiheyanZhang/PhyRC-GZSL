@@ -6,6 +6,17 @@ import torch.nn.functional as F
 
 
 class CFDCTests(unittest.TestCase):
+    def test_prediction_masks_keep_metrics_on_held_out_pixels(self):
+        import numpy as np
+
+        from evaluate_phyrc import _prediction_masks
+
+        held_out = np.array([True, False, True, False])
+        prediction_mask, metric_mask = _prediction_masks(held_out, True)
+
+        self.assertTrue(prediction_mask.all())
+        self.assertTrue(np.array_equal(metric_mask, held_out))
+
     def test_ranked_centers_support_multiple_unseen_targets(self):
         from evaluate_p1 import predict_relation_variants
         from evaluate_phyrc import _predict_ranked_centers

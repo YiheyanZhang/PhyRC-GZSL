@@ -20,6 +20,7 @@ from baseline.evaluate_eszsl import (
 )
 from baseline.sae import fit_sae, sae_scores
 from diagnose_rstd_ot import resolve_project_path
+from evaluate_phyrc import _prediction_masks
 from models.backbone import build_backbone
 from utils.config import (
     class_id_lists,
@@ -111,6 +112,7 @@ def evaluate_split(
     root: Path,
     unseen_class: int | list[int],
     seed: int,
+    return_predictions: bool = False,
 ) -> dict:
     if not backbone_checkpoint.is_file():
         raise FileNotFoundError(f"Backbone checkpoint not found: {backbone_checkpoint}")
@@ -155,16 +157,21 @@ def evaluate_split(
     )
     label_to_index = {class_id: index for index, class_id in enumerate(all_classes)}
     test_mask = (~train_mask) & np.isin(labels, all_classes)
-    test_targets = np.array([label_to_index[int(value)] for value in labels[test_mask]])
+    prediction_mask, metric_mask = _prediction_masks(test_mask, return_predictions)
+    test_targets = np.array([label_to_index[int(value)] for value in labels[prediction_mask]])
     scores = calibrate_seen_scores(
-        sae_scores(features[torch.from_numpy(test_mask)], weight, attributes),
+        sae_scores(features[torch.from_numpy(prediction_mask)], weight, attributes),
         list(range(len(seen))), selected["bias"],
     )
+    predictions = scores.argmax(1).numpy()
     metrics = gzsl_metrics(
-        scores.argmax(1).numpy(), test_targets,
+        predictions[metric_mask], test_targets[metric_mask],
         list(range(len(seen))), list(range(len(seen), len(all_classes))),
     )
-    return {"unseen": unseen[0] if len(unseen) == 1 else unseen, "selection": selected, "metrics": metrics}
+    output = {"unseen": unseen[0] if len(unseen) == 1 else unseen, "selection": selected, "metrics": metrics}
+    if return_predictions:
+        output["predictions"] = [all_classes[int(index)] for index in predictions]
+    return output
 
 
 def main() -> None:

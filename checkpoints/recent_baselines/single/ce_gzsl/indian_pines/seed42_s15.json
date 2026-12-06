@@ -1,0 +1,55 @@
+{
+  "method": "ce_gzsl",
+  "dataset": "indian_pines",
+  "seed": 42,
+  "unseen_classes": [
+    15
+  ],
+  "result": {
+    "unseen": 15,
+    "metrics": {
+      "OA": 47.15407854984895,
+      "AA": 24.67871523837776,
+      "Kappa": 0.3507492128457177,
+      "Seen_AA": 26.323962920936275,
+      "Unseen_AA": 0.0,
+      "H": 0.0,
+      "Acc_Seen": 26.323962920936275,
+      "Acc_Unseen": 0.0,
+      "H-score": 0.0,
+      "per_class": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0,
+        "5": 98.8013698630137,
+        "6": 0.0,
+        "7": 97.90575916230367,
+        "8": 0.0,
+        "9": 0.0,
+        "10": 99.33808553971487,
+        "11": 0.0,
+        "12": 0.0,
+        "13": 98.81422924901186,
+        "14": 0.0,
+        "15": 0.0
+      }
+    }
+  },
+  "protocol": {
+    "strict_inductive": true,
+    "model_selection": "fixed_budget_no_test_peeking",
+    "unseen_visual_data_used_for_training": false
+  },
+  "hyperparameters": {
+    "gan_epochs": 100,
+    "classifier_epochs": 25,
+    "synthetic_per_class": 100,
+    "batch_size": 2048,
+    "hidden_dim": 1024,
+    "embedding_dim": 512,
+    "projection_dim": 128,
+    "relation_hidden_dim": 512
+  }
+}
